@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuesta — ThermoBed</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0f1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --accent: #00d4b4;
+    --accent2: #0099ff;
+    --text: #e8edf5;
+    --muted: #6b7a99;
+    --border: #1e2d47;
+    --selected: rgba(0, 212, 180, 0.12);
+    --selected-border: #00d4b4;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Fondo animado */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 20% 20%, rgba(0, 212, 180, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0, 153, 255, 0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(0, 212, 180, 0.1);
+    border: 1px solid rgba(0, 212, 180, 0.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 6vw, 48px);
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e8edf5 0%, #00d4b4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 36px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* Card de pregunta */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 16px;
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .question-card.active {
+    display: block;
+  }
+
+  .q-number {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(18px, 3vw, 24px);
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .q-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  /* Opciones */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .options.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .option {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--text);
+    text-align: left;
+    width: 100%;
+  }
+
+  .option:hover {
+    border-color: rgba(0, 212, 180, 0.4);
+    background: rgba(0, 212, 180, 0.05);
+    transform: translateY(-1px);
+  }
+
+  .option.selected {
+    border-color: var(--selected-border);
+    background: var(--selected);
+    color: #fff;
+  }
+
+  .option-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .option.selected .option-dot {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  .option.selected .option-dot::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0a0f1a;
+  }
+
+  .option-emoji {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  /* Input de texto */
+  .text-input {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    width: 100%;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    min-height: 80px;
+  }
+
+  .text-input:focus {
+    border-color: rgba(0, 212, 180, 0.4);
+  }
+
+  .text-input::placeholder {
+    color: var(--muted);
+  }
+
+  /* Slider */
+  .slider-wrap {
+    padding: 8px 0;
+  }
+
+  .slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 100px;
+    background: var(--border);
+    outline: none;
+    margin: 16px 0 8px;
+  }
+
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0, 212, 180, 0.4);
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .slider-value {
+    text-align: center;
+    font-size: 28px;
+    font-family: 'DM Serif Display', serif;
+    color: var(--accent);
+    margin: 8px 0;
+  }
+
+  /* Botones de navegación */
+  .nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .btn {
+    padding: 14px 28px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    outline: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0f1a;
+    flex: 1;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 212, 180, 0.3);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 14px 20px;
+  }
+
+  .btn-secondary:hover {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+
+  /* Pantalla de resultados */
+  .result-screen {
+    display: none;
+    text-align: center;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .result-screen.active {
+    display: block;
+  }
+
+  .result-icon {
+    font-size: 64px;
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .result-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 5vw, 40px);
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e8edf5 0%, #00d4b4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .result-sub {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 440px;
+    margin: 0 auto 32px;
+  }
+
+  .result-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+
+  .result-box h3 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .answer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+    font-size: 13px;
+  }
+
+  .answer-row:last-child {
+    border-bottom: none;
+  }
+
+  .answer-q {
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .answer-a {
+    color: var(--text);
+    font-weight: 500;
+    text-align: right;
+    max-width: 55%;
+  }
+
+  .copy-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    margin-top: 8px;
+    width: 100%;
+  }
+
+  .copy-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    .options.grid-2 {
+      grid-template-columns: 1fr;
+    }
+    .question-card {
+      padding: 24px 20px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="badge">Investigación de producto</div>
+    <h1>¿Duermes con calor?</h1>
+    <p class="subtitle">2 minutos. Ayúdanos a entender si hay un problema real que vale la pena resolver.</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progressText">Pregunta 1 de 9</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="question-card active" id="q1">
+    <div class="q-number">01 / 09</div>
+    <div class="q-text">¿Cuántas personas duermen en tu cama habitualmente?</div>
+    <div class="options grid-2">
+      <button class="option" onclick="select(this,'q1')"><span class="option-emoji">🧍</span> Solo/a</button>
+      <button class="option" onclick="select(this,'q1')"><span class="option-emoji">👫</span> En pareja</button>
+    </div>
+    <div class="nav">
+      <button class="btn btn-primary" id="next1" onclick="next(1)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-card" id="q2">
+    <div class="q-number">02 / 09</div>
+    <div class="q-text">¿Con qué frecuencia sientes calor durante la noche?</div>
+    <div class="q-sub">Independientemente de la estación del año.</div>
+    <div class="options">
+      <button class="option" onclick="select(this,'q2')"><span class="option-dot"></span> Siempre, todas las noches</button>
+      <button class="option" onclick="select(this,'q2')"><span class="option-dot"></span> Frecuentemente (3-4 noches por semana)</button>
+      <button class="option" onclick="select(this,'q2')"><span class="option-dot"></span> A veces (en temporada de calor)</button>
+      <button class="option" onclick="select(this,'q2')"><span class="option-dot"></span> Rara vez o nunca</button>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev(2)">← Atrás</button>
+      <button class="btn btn-primary" id="next2" onclick="next(2)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-card" id="q3">
+    <div class="q-number">03 / 09</div>
+    <div class="q-text">¿Qué haces actualmente para dormir más fresco?</div>
+    <div class="q-sub">Puedes pensar en más de una respuesta, elige la principal.</div>
+    <div class="options">
+      <button class="option" onclick="select(this,'q3')"><span class="option-dot"></span> Enciendo el aire acondicionado o ventilador toda la noche</button>
+      <button class="option" onclick="select(this,'q3')"><span class="option-dot"></span> Me destabo o uso ropa mínima</button>
+      <button class="option" onclick="select(this,'q3')"><span class="option-dot"></span> Pongo el ventilador directo a la cama</button>
+      <button class="option" onclick="select(this,'q3')"><span class="option-dot"></span> No hago nada, aguanto</button>
+      <button class="option" onclick="select(this,'q3')"><span class="option-dot"></span> Compré un colchón "fresco" y no funcionó</button>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev(3)">← Atrás</button>
+      <button class="btn btn-primary" id="next3" onclick="next(3)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-card" id="q4">
+    <div class="q-number">04 / 09</div>
+    <div class="q-text">¿El calor nocturno afecta la calidad de tu sueño?</div>
+    <div class="options grid-2">
+      <button class="option" onclick="select(this,'q4')"><span class="option-emoji">😤</span> Mucho</button>
+      <button class="option" onclick="select(this,'q4')"><span class="option-emoji">😕</span> Algo</button>
+      <button class="option" onclick="select(this,'q4')"><span class="option-emoji">😐</span> Poco</button>
+      <button class="option" onclick="select(this,'q4')"><span class="option-emoji">😴</span> Nada</button>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev(4)">← Atrás</button>
+      <button class="btn btn-primary" id="next4" onclick="next(4)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-card" id="q5">
+    <div class="q-number">05 / 09</div>
+    <div class="q-text">Imagina una funda de cama que regula la temperatura de forma automática según tu cuerpo, sin agua ni líquidos. ¿Qué tan interesante te parece?</div>
+    <div class="options">
+      <button class="option" onclick="select(this,'q5')"><span class="option-dot"></span> 🔥 Muy interesante, lo compraría hoy</button>
+      <button class="option" onclick="select(this,'q5')"><span class="option-dot"></span> 👍 Interesante, dependería del precio</button>
+      <button class="option" onclick="select(this,'q5')"><span class="option-dot"></span> 🤔 Me genera dudas, necesito ver pruebas</button>
+      <button class="option" onclick="select(this,'q5')"><span class="option-dot"></span> 😶 No me llama la atención</button>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev(5)">← Atrás</button>
+      <button class="btn btn-primary" id="next5" onclick="next(5)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-card" id="q6">
+    <div class="q-number">06 / 09</div>
+    <div class="q-text">¿Cuánto pagarías por ese sistema si funciona realmente?</div>
+    <div class="q-sub">Precio único, sin suscripción.</div>
+    <div class="options">
+      <button class="option" onclick="select(this,'q6')"><span class="option-dot"></span> Menos de $1,000 MXN</button>
+      <button class="option" onclick="select(this,'q6')"><span class="option-dot"></span> $1,000 – $2,500 MXN</button>
+      <button class="option" onclick="select(this,'q6')"><span class="option-dot"></span> $2,500 – $4,500 MXN</button>
+      <button class="option" onclick="select(this,'q6')"><span class="option-dot"></span> Más de $4,500 si está bien hecho</button>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev(6)">← Atrás</button>
+      <button class="btn btn-primary" id="next6" onclick="next(6)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-card" id="q7">
+    <div class="q-number">07 / 09</div>
+    <div class="q-text">¿Qué característica sería más importante para ti?</div>
+    <div class="options">
+      <button class="option" onclick="select(this,'q7')"><span class="option-dot"></span> Que sea lavable a máquina como cualquier tela</button>
+      <button class="option" onclick="select(this,'q7')"><span class="option-dot"></span> Que funcione sin hacer ruido</button>
+      <button class="option" onclick="select(this,'q7')"><span class="option-dot"></span> Que se controle desde el celular</button>
+      <button class="option" onclick="select(this,'q7')"><span class="option-dot"></span> Que sea compatible con cualquier colchón</button>
+      <button class="option" onclick="select(this,'q7')"><span class="option-dot"></span> Que consuma poca energía</button>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev(7)">← Atrás</button>
+      <button class="btn btn-primary" id="next7" onclick="next(7)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-card" id="q8">
+    <div class="q-number">08 / 09</div>
+    <div class="q-text">¿En qué ciudad vives?</div>
+    <div class="q-sub">Para entender en qué regiones el problema es más grave.</div>
+    <div class="options grid-2">
+      <button class="option" onclick="select(this,'q8')"><span class="option-dot"></span> Aguascalientes</button>
+      <button class="option" onclick="select(this,'q8')"><span class="option-dot"></span> Guadalajara</button>
+      <button class="option" onclick="select(this,'q8')"><span class="option-dot"></span> CDMX</button>
+      <button class="option" onclick="select(this,'q8')"><span class="option-dot"></span> Monterrey</button>
+      <button class="option" onclick="select(this,'q8')"><span class="option-dot"></span> Zona costera</button>
+      <button class="option" onclick="select(this,'q8')"><span class="option-dot"></span> Otra ciudad</button>
+    </div>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev(8)">← Atrás</button>
+      <button class="btn btn-primary" id="next8" onclick="next(8)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question-card" id="q9">
+    <div class="q-number">09 / 09</div>
+    <div class="q-text">¿Algo más que quieras decirnos sobre tu experiencia durmiendo con calor?</div>
+    <div class="q-sub">Opcional — pero nos ayuda mucho.</div>
+    <textarea class="text-input" id="openAnswer" placeholder="Ej: me despierto empapado a las 3am, mi pareja siempre tiene más calor que yo..."></textarea>
+    <div class="nav">
+      <button class="btn btn-secondary" onclick="prev(9)">← Atrás</button>
+      <button class="btn btn-primary" onclick="finish()">Ver mis respuestas ✓</button>
+    </div>
+  </div>
+
+  <!-- Resultado -->
+  <div class="result-screen" id="result">
+    <span class="result-icon">🌡️</span>
+    <h2 class="result-title">¡Gracias por tu tiempo!</h2>
+    <p class="result-sub">Tus respuestas nos ayudan a entender si este producto vale la pena construirse. Aquí está un resumen de lo que nos dijiste.</p>
+
+    <div class="result-box">
+      <h3>Tus respuestas</h3>
+      <div id="summaryAnswers"></div>
+    </div>
+
+    <button class="copy-btn" onclick="copyAnswers()">📋 Copiar respuestas para compartir</button>
+  </div>
+
+</div>
+
+<script>
+  const answers = {};
+  const questions = [
+    { id: 'q1', label: '¿Cuántas personas duermen en tu cama?' },
+    { id: 'q2', label: '¿Con qué frecuencia sientes calor?' },
+    { id: 'q3', label: '¿Qué haces actualmente?' },
+    { id: 'q4', label: '¿El calor afecta tu sueño?' },
+    { id: 'q5', label: '¿Qué tan interesante te parece el producto?' },
+    { id: 'q6', label: '¿Cuánto pagarías?' },
+    { id: 'q7', label: '¿Qué característica es más importante?' },
+    { id: 'q8', label: '¿En qué ciudad vives?' },
+    { id: 'q9', label: 'Comentario abierto' },
+  ];
+
+  const total = 9;
+
+  function select(el, qId) {
+    const parent = el.closest('.options');
+    parent.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[qId] = el.textContent.trim().replace(/[\n\r]+/g,' ').replace(/\s+/g,' ');
+    const qNum = parseInt(qId.replace('q',''));
+    const btn = document.getElementById('next' + qNum);
+    if (btn) btn.disabled = false;
+  }
+
+  function updateProgress(current) {
+    const pct = Math.round(((current - 1) / total) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `Pregunta ${current} de ${total}`;
+    document.getElementById('progressPct').textContent = pct + '%';
+  }
+
+  function next(current) {
+    document.getElementById('q' + current).classList.remove('active');
+    const nextQ = document.getElementById('q' + (current + 1));
+    if (nextQ) {
+      nextQ.classList.add('active');
+      updateProgress(current + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function prev(current) {
+    document.getElementById('q' + current).classList.remove('active');
+    document.getElementById('q' + (current - 1)).classList.add('active');
+    updateProgress(current - 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function finish() {
+    answers['q9'] = document.getElementById('openAnswer').value.trim() || '(Sin comentario)';
+
+    // Ocultar todas las preguntas
+    document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressText').textContent = 'Completada';
+    document.getElementById('progressPct').textContent = '100%';
+
+    // Construir resumen
+    const container = document.getElementById('summaryAnswers');
+    container.innerHTML = '';
+    questions.forEach(q => {
+      const val = answers[q.id] || '(Sin responder)';
+      const row = document.createElement('div');
+      row.className = 'answer-row';
+      row.innerHTML = `<span class="answer-q">${q.label}</span><span class="answer-a">${val}</span>`;
+      container.appendChild(row);
+    });
+
+    document.getElementById('result').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function copyAnswers() {
+    let text = 'ENCUESTA THERMOBED\n\n';
+    questions.forEach(q => {
+      text += `• ${q.label}\n  → ${answers[q.id] || '(Sin responder)'}\n\n`;
+    });
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = '📋 Copiar respuestas para compartir', 2000);
+    });
+  }
+
+  updateProgress(1);
+</script>
+</body>
+</html>
